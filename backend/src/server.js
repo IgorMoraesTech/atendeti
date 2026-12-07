@@ -3,6 +3,7 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const healthRouter = require("./routes/health");
+const authRouter = require("./routes/auth");
 const Usuario = require("./models/Usuario");
 
 const app = express();
@@ -10,6 +11,7 @@ const port = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use("/api", healthRouter);
+app.use("/api/auth", authRouter);
 
 async function iniciarServidor() {
   try {
