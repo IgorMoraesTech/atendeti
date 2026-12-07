@@ -1,38 +1,59 @@
 # API do AtendeTI
 
-A API usa Node.js e Express. A rota `GET /api/health` permite verificar se o servidor está respondendo.
+API desenvolvida com Node.js, Express e MongoDB.
 
-## Como executar no Windows
+## Pré-requisitos
 
-Com Node.js e npm instalados, abra o Prompt de Comando na raiz do repositório e entre na pasta da API:
+- Node.js (LTS)
+- npm
+- MongoDB Community Server
+
+O MongoDB pode ser baixado em:
+https://www.mongodb.com/try/download/community
+
+No Windows, instale o MongoDB como serviço e verifique se está em execução.
+
+## Instalação
+
+Na raiz do projeto, execute:
 
 ```cmd
 cd backend
-```
-
-Na primeira execução, instale as dependências e crie a configuração local a partir do modelo:
-
-```cmd
 npm ci
 copy .env.example .env
 ```
 
-O arquivo `.env` define a porta da API. O modelo usa `PORT=3000`.
+## Configuração
 
-Inicie o servidor:
+O arquivo .env deve conter:
+
+```env
+PORT=3000
+MONGO_URI=mongodb://127.0.0.1:27017/atendeti
+```
+
+O arquivo .env não deve ser enviado ao GitHub.
+
+## Execução
 
 ```cmd
 npm start
 ```
 
-Para desenvolver com reinício automático ao salvar alterações no código, use `npm run dev` no lugar de `npm start`.
-
-## Como verificar
-
-Deixe o servidor rodando e execute em outro terminal:
+Para desenvolvimento com reinício automático:
 
 ```cmd
-curl.exe -i http://localhost:3000/api/health
+npm run dev
 ```
 
-A resposta esperada tem o código `200 OK` e o corpo `{"status":"ok"}`. Para encerrar o servidor, pressione `Ctrl+C` na janela em que ele está rodando.
+## Teste
+
+Acesse http://localhost:3000/api/health no navegador.
+
+A resposta esperada é:
+
+```json
+{"status":"ok"}
+```
+
+Para encerrar o servidor, pressione Ctrl+C.

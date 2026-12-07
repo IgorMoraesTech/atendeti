@@ -1,13 +1,30 @@
 require("dotenv").config();
 
 const express = require("express");
+const mongoose = require("mongoose");
 const healthRouter = require("./routes/health");
+const Usuario = require("./models/Usuario");
 
 const app = express();
 const port = process.env.PORT || 3000;
 
+app.use(express.json());
 app.use("/api", healthRouter);
 
-app.listen(port, () => {
-  console.log(`AtendeTI rodando em http://localhost:${port}`);
-});
+async function iniciarServidor() {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    await Usuario.init();
+
+    console.log("MongoDB conectado com sucesso.");
+
+    app.listen(port, () => {
+      console.log(`AtendeTI rodando em http://localhost:${port}`);
+    });
+  } catch {
+    console.error("Não foi possível conectar ao MongoDB.");
+    process.exit(1);
+  }
+}
+
+iniciarServidor();
