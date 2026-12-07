@@ -1,4 +1,5 @@
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 const Usuario = require("../models/Usuario");
 
 async function cadastrar(req, res) {
@@ -100,4 +101,66 @@ async function cadastrar(req, res) {
   }
 }
 
-module.exports = { cadastrar };
+async function entrar(req, res) {
+  const dados = req.body;
+
+  if (
+    !dados ||
+    typeof dados !== "object" ||
+    Array.isArray(dados) ||
+    Object.keys(dados).some(campo => !["email", "senha"].includes(campo))
+  ) {
+    return res.status(400).json({
+      mensagem: "Dados de login inválidos."
+    });
+  }
+
+  const { email, senha } = dados;
+
+  if (
+    typeof email !== "string" ||
+    typeof senha !== "string" ||
+    !email.trim() ||
+    !senha ||
+    email.length > 254 ||
+    Buffer.byteLength(senha, "utf8") > 72
+  ) {
+    return res.status(400).json({
+      mensagem: "Informe e-mail e senha corretamente."
+    });
+  }
+
+  try {
+    const usuario = await Usuario.findOne({
+      email: email.trim().toLowerCase()
+    }).select("+senha");
+
+    if (!usuario || !(await bcrypt.compare(senha, usuario.senha))) {
+      return res.status(401).json({
+        mensagem: "E-mail ou senha incorretos."
+      });
+    }
+
+    const token = jwt.sign(
+      { sub: usuario._id.toString() },
+      process.env.JWT_SECRET,
+      { algorithm: "HS256", expiresIn: "1d" }
+    );
+
+    return res.status(200).json({
+      mensagem: "Login realizado com sucesso.",
+      token,
+      usuario: {
+        id: usuario._id,
+        nome: usuario.nome,
+        email: usuario.email
+      }
+    });
+  } catch {
+    return res.status(500).json({
+      mensagem: "Não foi possível realizar o login."
+    });
+  }
+}
+
+module.exports = { cadastrar, entrar };
