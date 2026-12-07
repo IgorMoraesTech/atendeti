@@ -163,3 +163,53 @@ A persistencia e as rotas serao verificadas nas proximas issues.
 
 Implementacao: Micael da Silva Gomes.
 Revisao: Jose Igor Moraes da Silva.
+
+## Criação e listagem de chamados
+
+Todas as rotas de chamados exigem autenticação JWT.
+
+### Criar chamado
+
+POST /api/chamados
+
+Campos obrigatórios:
+
+- titulo
+- descricao
+- categoria
+
+Campos opcionais:
+
+- prioridade (padrão: media)
+- status (padrão: aberto)
+
+O proprietário é identificado pelo token JWT. Não é permitido informar o campo usuario no corpo da requisição.
+
+Respostas:
+
+- 201: chamado criado com sucesso.
+- 400: dados inválidos ou campos não permitidos.
+- 401: token ausente, inválido ou expirado.
+- 500: erro interno do servidor.
+
+### Listar chamados
+
+GET /api/chamados
+
+Retorna somente os chamados do usuário autenticado, ordenados do mais recente para o mais antigo.
+
+Respostas:
+
+- 200: lista de chamados, podendo estar vazia.
+- 401: token ausente, inválido ou expirado.
+- 500: erro interno do servidor.
+
+### Testes realizados
+
+- Criação e listagem de chamados.
+- Rejeição de requisição sem autenticação.
+- Validação dos campos obrigatórios e valores permitidos.
+- Rejeição de tentativa de alterar o proprietário.
+- Rejeição de campos contendo operadores NoSQL.
+- Isolamento dos chamados entre duas contas.
+- Persistência dos registros após reiniciar a API.
