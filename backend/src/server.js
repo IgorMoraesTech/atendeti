@@ -1,6 +1,7 @@
 require("dotenv").config();
 
 const express = require("express");
+const cors = require("cors");
 const mongoose = require("mongoose");
 const healthRouter = require("./routes/health");
 const authRouter = require("./routes/auth");
@@ -8,6 +9,10 @@ const Usuario = require("./models/Usuario");
 
 const app = express();
 const port = process.env.PORT || 3000;
+
+app.use(cors({
+  origin: process.env.FRONTEND_URL || "http://localhost:5173"
+}));
 
 app.use(express.json());
 app.use("/api", healthRouter);

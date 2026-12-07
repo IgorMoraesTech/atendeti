@@ -31,20 +31,26 @@ O arquivo .env deve conter:
 PORT=3000
 MONGO_URI=mongodb://127.0.0.1:27017/atendeti
 JWT_SECRET=
+FRONTEND_URL=http://localhost:5173
+```
 
 Antes de iniciar a API, gere uma chave secreta para o JWT.
-Execute o comando abaixo uma única vez na pasta backend:
+
+Execute o comando abaixo na pasta backend após criar o arquivo .env:
 
 ```cmd
 node -e "const fs = require('fs'); const chave = require('crypto').randomBytes(32).toString('hex'); fs.writeFileSync('.env', fs.readFileSync('.env', 'utf8').replace(/^JWT_SECRET=.*$/m, 'JWT_SECRET=' + chave));"
 ```
 
 A chave deve permanecer apenas no arquivo .env e não deve ser compartilhada.
-```
 
 O arquivo .env não deve ser enviado ao GitHub.
 
+A variável FRONTEND_URL define a origem permitida pelo CORS. Por padrão, a API permite http://localhost:5173.
+
 ## Execução
+
+Dentro da pasta backend, execute:
 
 ```cmd
 npm start

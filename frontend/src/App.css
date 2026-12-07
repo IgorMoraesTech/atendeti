@@ -113,3 +113,42 @@
     padding: 20px;
   }
 }
+
+.pagina-auth {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.pagina-auth form {
+  margin-top: 24px;
+}
+
+.botao-primario {
+  width: 100%;
+  padding: 12px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.botao-primario:hover {
+  background: #1d4ed8;
+}
+
+.botao-primario:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.link-auth {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.link-auth a {
+  color: #2563eb;
+  font-weight: bold;
+}
