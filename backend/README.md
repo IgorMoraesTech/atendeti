@@ -123,3 +123,36 @@ GET /api/auth/me
 
 - 200: token válido, retorna o ID do usuário.
 - 401: token ausente, inválido ou expirado.
+## Modelo Chamado - Issue #6
+
+O modelo Chamado representa um chamado de suporte
+relacionado ao seu proprietario.
+
+### Campos e validacoes
+
+- titulo: obrigatorio, entre 3 e 100 caracteres.
+- descricao: obrigatoria, entre 10 e 2000 caracteres.
+- categoria: hardware, software, rede ou outros.
+- prioridade: baixa, media ou alta. Padrao: media.
+- status: aberto, em andamento ou resolvido. Padrao: aberto.
+- usuario: ObjectId obrigatorio com referencia ao modelo Usuario.
+- createdAt e updatedAt: gerenciados pelo Mongoose.
+
+### Verificacoes realizadas
+
+- Validacao de um chamado valido.
+- Aplicacao dos valores padrao.
+- Rejeicao de campos obrigatorios ausentes.
+- Rejeicao de valores fora das enumeracoes.
+- Rejeicao de identificador invalido.
+- Validacao dos limites de caracteres.
+- Conferencia da referencia ao Usuario.
+- Conferencia da configuracao de timestamps.
+
+As 15 verificacoes realizadas foram aprovadas.
+
+Os testes verificaram o schema sem conexao com o MongoDB.
+A persistencia e as rotas serao verificadas nas proximas issues.
+
+Implementacao: Micael da Silva Gomes.
+Revisao: Jose Igor Moraes da Silva.
