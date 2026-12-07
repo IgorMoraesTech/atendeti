@@ -1,6 +1,6 @@
 ﻿# AtendeTI - Front-end
 
-Interface web para gerenciamento de chamados de suporte de informatica.
+Interface web para gerenciamento de chamados de suporte de informática.
 
 ## Tecnologias
 
@@ -13,79 +13,86 @@ Interface web para gerenciamento de chamados de suporte de informatica.
 
 ## Requisitos
 
-Ambiente utilizado no desenvolvimento:
+- Node.js (LTS)
+- npm
+- Back-end do AtendeTI em execução
 
-- Node.js v24.19.0
-- npm 11.17.0
-
-## Instalacao
+## Instalação
 
 Dentro da pasta frontend, execute:
 
+```cmd
 npm ci
+```
 
-## Executar o projeto
+## Execução
 
+```cmd
 npm run dev
+```
 
-Acesse http://localhost:5173
+Acesse http://localhost:5173.
 
 ## Rotas
 
-- /login - Pagina de login
-- /cadastro - Pagina de cadastro
-- /chamados - Pagina de chamados
+- /login - Página de login.
+- /cadastro - Página de cadastro.
+- /chamados - Área protegida de chamados.
 
 ## Estrutura
 
-- src/components: componentes reutilizaveis.
-- src/pages: paginas da aplicacao.
-- src/services: configuracao das requisicoes HTTP.
+- src/components: componentes reutilizáveis.
+- src/pages: páginas da aplicação.
+- src/services: configuração das requisições HTTP.
 
-## Configuracao da API
+## Configuração da API
 
-O Axios utiliza por padrao:
+O Axios utiliza por padrão:
 
 http://localhost:3000/api
 
-O endereco pode ser alterado pela variavel VITE_API_URL.
-Variaveis VITE_ sao publicas e nao devem conter segredos.
+O endereço pode ser alterado pela variável VITE_API_URL.
 
-## Estrategia de autenticacao
+As variáveis VITE_ são públicas e não devem conter segredos.
 
-A proposta inicial e manter o token JWT em memoria durante
-a sessao e envia-lo no cabecalho Authorization: Bearer.
+## Autenticação
 
-O token nao sera persistido no localStorage.
-Ao recarregar a pagina, sera necessario autenticar novamente.
-Essa estrategia reduz a exposicao persistente do token,
-mas nao elimina riscos de XSS.
+O cadastro e o login utilizam a API REST do AtendeTI.
 
-A implementacao da autenticacao sera realizada na issue #11.
+O token JWT permanece em memória durante a sessão e é enviado pelo Axios no cabeçalho Authorization: Bearer.
 
-## Verificacao de qualidade
+O token não é persistido no localStorage. Ao recarregar a página, será necessário autenticar novamente.
 
+Essa estratégia reduz a exposição persistente do token, mas não elimina os riscos de XSS.
+
+As senhas não são armazenadas pela aplicação no navegador.
+
+## Verificação de qualidade
+
+```cmd
 npm run lint
+```
 
-## Build de producao
+## Build de produção
 
+```cmd
 npm run build
+```
 
-## Situacao da issue #10
+## Funcionalidades implementadas
 
-- Base React e Vite configurada.
-- Navegacao entre as tres paginas.
+- Estrutura React e Vite.
+- Navegação entre páginas.
 - Componentes Layout, Input e Mensagem.
 - Cliente Axios centralizado.
 - Layout responsivo.
-- Navegacao e recarregamento testados manualmente.
+- Cadastro e login integrados à API.
+- Validação de formulários.
+- Mensagens de sucesso e erro.
+- Proteção da rota de chamados.
+- Envio do token JWT nas requisições autenticadas.
 
-Os formularios funcionais, a autenticacao e a integracao
-com o backend pertencem às proximas etapas.
+## Desenvolvimento
 
-## Responsaveis
-
-Implementacao: Micael da Silva Gomes.
-Revisao: Jose Igor Moraes da Silva.
-
-Issue relacionada: #10.
+- Issue #10: estrutura inicial do front-end, implementada por Micael da Silva Gomes.
+- Issue #11: integração do cadastro e login, implementada por José Igor Moraes da Silva.
