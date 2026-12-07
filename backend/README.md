@@ -213,3 +213,47 @@ Respostas:
 - Rejeição de campos contendo operadores NoSQL.
 - Isolamento dos chamados entre duas contas.
 - Persistência dos registros após reiniciar a API.
+## Consulta e edicao de chamados - Issue #8
+
+### Novos endpoints
+
+- GET /api/chamados/:id
+- PATCH /api/chamados/:id
+
+Ambos exigem autenticacao JWT e verificam o proprietario
+do chamado.
+
+### Campos permitidos na atualizacao
+
+- titulo
+- descricao
+- categoria
+- prioridade
+- status
+
+A alteracao do proprietario nao e permitida.
+
+### Codigos HTTP
+
+- 200: operacao realizada com sucesso.
+- 400: identificador ou dados invalidos.
+- 401: autenticacao invalida ou ausente.
+- 404: chamado inexistente ou pertencente a outro usuario.
+- 500: erro interno do servidor.
+
+### Testes realizados
+
+- Consulta do proprio chamado: aprovado.
+- Edicao do proprio chamado: aprovado.
+- Consulta de chamado alheio: bloqueada com 404.
+- Edicao de chamado alheio: bloqueada com 404.
+- Identificador invalido: bloqueado com 400.
+- Status invalido: bloqueado com 400.
+- Alteracao do proprietario: bloqueada com 400.
+- Persistencia confirmada por nova consulta ao MongoDB.
+
+As 8 verificacoes foram aprovadas utilizando duas contas
+de teste e MongoDB 8.0 executado localmente via Docker.
+
+Implementacao: Micael da Silva Gomes.
+Revisao: Jose Igor Moraes da Silva.
