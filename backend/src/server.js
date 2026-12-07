@@ -14,6 +14,14 @@ app.use("/api", healthRouter);
 app.use("/api/auth", authRouter);
 
 async function iniciarServidor() {
+  if (
+    !process.env.JWT_SECRET ||
+    Buffer.byteLength(process.env.JWT_SECRET, "utf8") < 32
+  ) {
+    console.error("Configure uma chave JWT_SECRET segura no arquivo .env.");
+    process.exit(1);
+  }
+
   try {
     await mongoose.connect(process.env.MONGO_URI);
     await Usuario.init();

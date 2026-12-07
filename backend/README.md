@@ -30,6 +30,16 @@ O arquivo .env deve conter:
 ```env
 PORT=3000
 MONGO_URI=mongodb://127.0.0.1:27017/atendeti
+JWT_SECRET=
+
+Antes de iniciar a API, gere uma chave secreta para o JWT.
+Execute o comando abaixo uma única vez na pasta backend:
+
+```cmd
+node -e "const fs = require('fs'); const chave = require('crypto').randomBytes(32).toString('hex'); fs.writeFileSync('.env', fs.readFileSync('.env', 'utf8').replace(/^JWT_SECRET=.*$/m, 'JWT_SECRET=' + chave));"
+```
+
+A chave deve permanecer apenas no arquivo .env e não deve ser compartilhada.
 ```
 
 O arquivo .env não deve ser enviado ao GitHub.
@@ -78,3 +88,38 @@ As senhas são armazenadas como hash utilizando bcrypt.
 - 500: erro interno do servidor.
 
 A resposta do cadastro não contém a senha nem seu hash.
+
+## Login de usuários
+
+POST /api/auth/login
+
+Campos obrigatórios:
+
+- email
+- senha
+
+O login válido retorna os dados públicos do usuário e um token JWT com validade de 24 horas.
+
+### Respostas
+
+- 200: login realizado com sucesso.
+- 400: dados inválidos.
+- 401: e-mail ou senha incorretos.
+- 500: erro interno do servidor.
+
+## Autenticação
+
+As rotas protegidas exigem o envio do token no cabeçalho:
+
+```http
+Authorization: Bearer TOKEN
+```
+
+O middleware verifica a assinatura, a expiração e a identificação do usuário.
+
+### Verificação da autenticação
+
+GET /api/auth/me
+
+- 200: token válido, retorna o ID do usuário.
+- 401: token ausente, inválido ou expirado.
