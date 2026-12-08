@@ -1,6 +1,6 @@
 ﻿const Chamado = require("../models/Chamado");
 
-async function criar(req, res) {
+async function criar(req, res, next) {
   const dados = req.body;
 
   if (!dados || typeof dados !== "object" || Array.isArray(dados)) {
@@ -43,33 +43,23 @@ async function criar(req, res) {
 
     return res.status(201).json(chamado);
   } catch (erro) {
-    if (erro.name === "ValidationError") {
-      return res.status(400).json({
-        mensagem: "Preencha os dados do chamado corretamente."
-      });
-    }
-
-    return res.status(500).json({
-      mensagem: "Não foi possível criar o chamado."
-    });
+  return next(erro);
   }
 }
 
-async function listar(req, res) {
+async function listar(req, res, next) {
   try {
     const chamados = await Chamado.find({
       usuario: req.usuarioId
     }).sort({ createdAt: -1, _id: -1 });
 
     return res.status(200).json(chamados);
-  } catch {
-    return res.status(500).json({
-      mensagem: "Não foi possível listar os chamados."
-    });
+  } catch (erro) {
+  return next(erro);
   }
 }
 
-async function consultar(req, res) {
+async function consultar(req, res, next) {
   const { id } = req.params;
 
   if (!/^[a-f0-9]{24}$/i.test(id)) {
@@ -91,14 +81,12 @@ async function consultar(req, res) {
     }
 
     return res.status(200).json(chamado);
-  } catch {
-    return res.status(500).json({
-      mensagem: "Nao foi possivel consultar o chamado."
-    });
+  } catch (erro) {
+  return next(erro);
   }
 }
 
-async function editar(req, res) {
+async function editar(req, res, next) {
   const { id } = req.params;
   const dados = req.body;
 
@@ -163,16 +151,35 @@ async function editar(req, res) {
 
     return res.status(200).json(chamado);
   } catch (erro) {
-    if (erro.name === "ValidationError") {
-      return res.status(400).json({
-        mensagem: "Preencha os dados do chamado corretamente."
-      });
-    }
-
-    return res.status(500).json({
-      mensagem: "Nao foi possivel atualizar o chamado."
-    });
+  return next(erro);
   }
 }
 
-module.exports = { criar, listar, consultar, editar };
+async function excluir(req, res, next) {
+  const { id } = req.params;
+
+  if (!/^[a-f0-9]{24}$/i.test(id)) {
+    return res.status(400).json({
+      mensagem: "Identificador do chamado inválido."
+    });
+  }
+
+  try {
+    const chamado = await Chamado.findOneAndDelete({
+      _id: id,
+      usuario: req.usuarioId
+    });
+
+    if (!chamado) {
+      return res.status(404).json({
+        mensagem: "Chamado não encontrado."
+      });
+    }
+
+    return res.status(204).end();
+  } catch (erro) {
+    return next(erro);
+  }
+}
+
+module.exports = { criar, listar, consultar, editar, excluir };

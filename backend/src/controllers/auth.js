@@ -2,7 +2,7 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const Usuario = require("../models/Usuario");
 
-async function cadastrar(req, res) {
+async function cadastrar(req, res, next) {
   const dados = req.body;
 
   if (!dados || typeof dados !== "object" || Array.isArray(dados)) {
@@ -83,25 +83,11 @@ async function cadastrar(req, res) {
       }
     });
   } catch (erro) {
-    if (erro.code === 11000) {
-      return res.status(409).json({
-        mensagem: "E-mail já cadastrado."
-      });
-    }
-
-    if (erro.name === "ValidationError") {
-      return res.status(400).json({
-        mensagem: "Dados de cadastro inválidos."
-      });
-    }
-
-    return res.status(500).json({
-      mensagem: "Não foi possível cadastrar o usuário."
-    });
+  return next(erro);
   }
 }
 
-async function entrar(req, res) {
+async function entrar(req, res, next) {
   const dados = req.body;
 
   if (
@@ -156,10 +142,8 @@ async function entrar(req, res) {
         email: usuario.email
       }
     });
-  } catch {
-    return res.status(500).json({
-      mensagem: "Não foi possível realizar o login."
-    });
+  } catch (erro) {
+  return next(erro);
   }
 }
 
