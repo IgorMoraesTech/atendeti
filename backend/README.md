@@ -257,3 +257,44 @@ de teste e MongoDB 8.0 executado localmente via Docker.
 
 Implementacao: Micael da Silva Gomes.
 Revisao: Jose Igor Moraes da Silva.
+
+## Exclusão de chamados
+
+DELETE /api/chamados/:id
+
+A exclusão exige autenticação JWT e somente pode ser realizada pelo proprietário do chamado.
+
+Respostas:
+
+- 204: chamado excluído com sucesso, sem corpo na resposta.
+- 400: identificador inválido.
+- 401: autenticação ausente ou inválida.
+- 404: chamado inexistente ou pertencente a outro usuário.
+- 500: erro interno do servidor.
+
+## Tratamento de erros
+
+A API utiliza um middleware central para tratar exceções e retornar mensagens padronizadas em JSON.
+
+O formato das respostas de erro é:
+
+```json
+{
+  "mensagem": "Descrição do erro."
+}
+```
+
+O middleware trata erros de validação, identificadores inválidos, registros duplicados, JSON inválido, requisições muito grandes e falhas inesperadas.
+
+Detalhes internos das exceções não são enviados ao cliente.
+
+### Testes realizados
+
+- Exclusão do próprio chamado.
+- Bloqueio da exclusão de chamados de outros usuários.
+- Rejeição de identificadores inválidos.
+- Consulta e nova tentativa de exclusão após remover o chamado.
+- Tratamento de JSON inválido e rotas inexistentes.
+- Rejeição de requisições muito grandes.
+- Testes de regressão das funcionalidades anteriores.
+- Testes isolados do middleware central de erros.
