@@ -1,18 +1,50 @@
-﻿import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
 import Cadastro from "./pages/Cadastro";
 import Chamados from "./pages/Chamados";
+import Mensagem from "./components/Mensagem";
+import {
+  definirToken,
+  registrarSessaoExpirada
+} from "./services/api";
 import "./App.css";
 
 export default function App() {
   const [token, setToken] = useState(null);
+  const [avisoSessao, setAvisoSessao] = useState("");
+
+  function encerrarSessao() {
+    definirToken(null);
+    setToken(null);
+    setAvisoSessao("");
+  }
+
+  function iniciarSessao(novoToken) {
+    setAvisoSessao("");
+    setToken(novoToken);
+  }
+
+  useEffect(() => {
+    return registrarSessaoExpirada(() => {
+      definirToken(null);
+      setToken(null);
+      setAvisoSessao(
+        "Sua sessão expirou ou é inválida. Entre novamente."
+      );
+    });
+  }, []);
 
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<Layout />}>
+        <Route element={
+          <Layout
+            autenticado={Boolean(token)}
+            onLogout={encerrarSessao}
+          />
+        }>
           <Route
             path="/"
             element={<Navigate to="/login" replace />}
@@ -23,7 +55,16 @@ export default function App() {
             element={
               token
                 ? <Navigate to="/chamados" replace />
-                : <Login onLogin={setToken} />
+                : (
+                  <>
+                    {avisoSessao && (
+                      <Mensagem tipo="erro">
+                        {avisoSessao}
+                      </Mensagem>
+                    )}
+                    <Login onLogin={iniciarSessao} />
+                  </>
+                )
             }
           />
 

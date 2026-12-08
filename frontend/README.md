@@ -96,3 +96,74 @@ npm run build
 
 - Issue #10: estrutura inicial do front-end, implementada por Micael da Silva Gomes.
 - Issue #11: integração do cadastro e login, implementada por José Igor Moraes da Silva.
+## Listagem e detalhes de chamados - Issue #12
+
+- Listagem dos chamados reais do usuario autenticado.
+- Consulta individual dos detalhes pela API.
+- Exibicao de titulo, descricao, categoria, prioridade, status e datas.
+- Estados de carregamento, lista vazia e erro.
+- Botao para tentar novamente em caso de falha.
+- Layout responsivo para computador e celular.
+
+### Testes realizados
+
+- Listagem com dois chamados cadastrados.
+- Visualizacao dos detalhes individuais.
+- Lista vazia em uma segunda conta.
+- Isolamento na listagem entre usuarios.
+- Recarregamento da pagina e novo login.
+- Simulacao de indisponibilidade da API.
+- Recuperacao da listagem pelo botao Tentar novamente.
+- Responsividade no iPhone 16 Pro Max.
+- Lint: zero erros e zero avisos.
+- Build de producao concluido com sucesso.
+
+## Formulário de chamados - Issue #13
+
+- Componente FormularioChamado reutilizado para criação e edição.
+- Preenchimento automático dos dados na edição.
+- Validação dos campos conforme as regras da API.
+- Integração com POST e PATCH utilizando Axios.
+- Tratamento de erros e estado de carregamento.
+- Bloqueio do botão de salvar durante o envio.
+- Cancelamento sem persistir alterações.
+- Atualização automática da listagem após salvar.
+
+### Testes realizados
+
+- Criação e edição de chamados pela interface.
+- Validação de campos obrigatórios e inválidos.
+- Cancelamento de alterações.
+- Persistência dos dados.
+- Tratamento de indisponibilidade da API.
+- Exibição do formulário em conta sem chamados.
+- Lint sem erros ou avisos.
+- Build de produção aprovado.
+
+Implementação: José Igor Moraes da Silva.
+## Exclusao de chamados e gerenciamento de sessao - Issue #14
+
+- Exclusao de chamados com confirmacao do usuario.
+- Atualizacao da listagem apos exclusao bem-sucedida.
+- Tratamento de falhas preservando os chamados existentes.
+- Logout com remocao do token e do estado de autenticacao.
+- Tratamento centralizado de respostas HTTP 401.
+- Redirecionamento ao login em caso de sessao invalida.
+- Protecao das rotas autenticadas.
+
+### Testes realizados
+
+- Cancelamento da exclusao.
+- Confirmacao da exclusao.
+- Persistencia da exclusao apos novo login.
+- Indisponibilidade da API durante exclusao.
+- Logout e redirecionamento ao login.
+- Simulacao de token invalido.
+- Lint sem erros ou avisos.
+- Build de producao aprovado.
+
+### Limitacoes
+
+O logout local nao revoga tokens JWT ja emitidos pelo servidor.
+O tratamento de sessao invalida foi testado por troca temporaria
+da chave JWT, sem aguardar a expiracao natural do token.

@@ -7,6 +7,7 @@ const healthRouter = require("./routes/health");
 const authRouter = require("./routes/auth");
 const chamadosRouter = require("./routes/chamados");
 const Usuario = require("./models/Usuario");
+const tratarErros = require("./middlewares/erros");
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -19,6 +20,13 @@ app.use(express.json());
 app.use("/api", healthRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/chamados", chamadosRouter);
+app.use((req, res) => {
+  return res.status(404).json({
+    mensagem: "Rota não encontrada."
+  });
+});
+
+app.use(tratarErros);
 
 async function iniciarServidor() {
   if (
