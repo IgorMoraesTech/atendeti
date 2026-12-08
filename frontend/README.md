@@ -117,3 +117,27 @@ npm run build
 - Responsividade no iPhone 16 Pro Max.
 - Lint: zero erros e zero avisos.
 - Build de producao concluido com sucesso.
+
+## Formulário de chamados - Issue #13
+
+- Componente FormularioChamado reutilizado para criação e edição.
+- Preenchimento automático dos dados na edição.
+- Validação dos campos conforme as regras da API.
+- Integração com POST e PATCH utilizando Axios.
+- Tratamento de erros e estado de carregamento.
+- Bloqueio do botão de salvar durante o envio.
+- Cancelamento sem persistir alterações.
+- Atualização automática da listagem após salvar.
+
+### Testes realizados
+
+- Criação e edição de chamados pela interface.
+- Validação de campos obrigatórios e inválidos.
+- Cancelamento de alterações.
+- Persistência dos dados.
+- Tratamento de indisponibilidade da API.
+- Exibição do formulário em conta sem chamados.
+- Lint sem erros ou avisos.
+- Build de produção aprovado.
+
+Implementação: José Igor Moraes da Silva.
