@@ -1,0 +1,18 @@
+﻿.botao-sair {
+  padding: 10px 16px;
+  border: 1px solid #f87171;
+  border-radius: 6px;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.botao-sair:hover {
+  background: #b91c1c;
+}
+
+.botao-sair:focus-visible {
+  outline: 3px solid #fca5a5;
+  outline-offset: 3px;
+}

@@ -141,3 +141,29 @@ npm run build
 - Build de produção aprovado.
 
 Implementação: José Igor Moraes da Silva.
+## Exclusao de chamados e gerenciamento de sessao - Issue #14
+
+- Exclusao de chamados com confirmacao do usuario.
+- Atualizacao da listagem apos exclusao bem-sucedida.
+- Tratamento de falhas preservando os chamados existentes.
+- Logout com remocao do token e do estado de autenticacao.
+- Tratamento centralizado de respostas HTTP 401.
+- Redirecionamento ao login em caso de sessao invalida.
+- Protecao das rotas autenticadas.
+
+### Testes realizados
+
+- Cancelamento da exclusao.
+- Confirmacao da exclusao.
+- Persistencia da exclusao apos novo login.
+- Indisponibilidade da API durante exclusao.
+- Logout e redirecionamento ao login.
+- Simulacao de token invalido.
+- Lint sem erros ou avisos.
+- Build de producao aprovado.
+
+### Limitacoes
+
+O logout local nao revoga tokens JWT ja emitidos pelo servidor.
+O tratamento de sessao invalida foi testado por troca temporaria
+da chave JWT, sem aguardar a expiracao natural do token.
