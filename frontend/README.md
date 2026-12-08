@@ -96,3 +96,24 @@ npm run build
 
 - Issue #10: estrutura inicial do front-end, implementada por Micael da Silva Gomes.
 - Issue #11: integração do cadastro e login, implementada por José Igor Moraes da Silva.
+## Listagem e detalhes de chamados - Issue #12
+
+- Listagem dos chamados reais do usuario autenticado.
+- Consulta individual dos detalhes pela API.
+- Exibicao de titulo, descricao, categoria, prioridade, status e datas.
+- Estados de carregamento, lista vazia e erro.
+- Botao para tentar novamente em caso de falha.
+- Layout responsivo para computador e celular.
+
+### Testes realizados
+
+- Listagem com dois chamados cadastrados.
+- Visualizacao dos detalhes individuais.
+- Lista vazia em uma segunda conta.
+- Isolamento na listagem entre usuarios.
+- Recarregamento da pagina e novo login.
+- Simulacao de indisponibilidade da API.
+- Recuperacao da listagem pelo botao Tentar novamente.
+- Responsividade no iPhone 16 Pro Max.
+- Lint: zero erros e zero avisos.
+- Build de producao concluido com sucesso.
