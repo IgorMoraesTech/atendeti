@@ -2,6 +2,7 @@
 import Mensagem from "../components/Mensagem";
 import DetalhesChamado from "../components/DetalhesChamado";
 import FormularioChamado from "../components/FormularioChamado";
+import ExcluirChamado from "../components/ExcluirChamado";
 import api from "../services/api";
 
 export default function Chamados() {
@@ -79,6 +80,18 @@ export default function Chamados() {
     setFormulario(null);
     setChamadoSelecionado(null);
     tentarNovamente();
+  }
+
+  function aoExcluir(chamadoId) {
+    setChamados(atuais =>
+      atuais.filter(chamado => chamado._id !== chamadoId)
+    );
+
+    setChamadoSelecionado(atual =>
+      atual === chamadoId ? null : atual
+    );
+
+    setSucesso("Chamado excluído com sucesso.");
   }
 
   if (formulario) {
@@ -164,6 +177,11 @@ export default function Chamados() {
               >
                 Editar chamado
               </button>
+
+              <ExcluirChamado
+                chamadoId={chamado._id}
+                onExcluido={aoExcluir}
+              />
 
               {chamadoSelecionado === chamado._id && (
                 <DetalhesChamado
