@@ -1,0 +1,70 @@
+.formulario-chamado {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.formulario-chamado form {
+  margin-top: 24px;
+}
+
+.formulario-chamado textarea,
+.formulario-chamado select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+.formulario-chamado textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.formulario-chamado label {
+  font-weight: 600;
+}
+
+.formulario-chamado input:focus,
+.formulario-chamado textarea:focus,
+.formulario-chamado select:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+.formulario-chamado .acoes-formulario {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.formulario-chamado .acoes-formulario button {
+  flex: 1;
+}
+
+.formulario-chamado .botao-cancelar {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  color: #334155;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.formulario-chamado .botao-cancelar:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.formulario-chamado .botao-cancelar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .formulario-chamado .acoes-formulario {
+    flex-direction: column;
+  }
+}

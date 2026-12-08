@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import Mensagem from "../components/Mensagem";
 import DetalhesChamado from "../components/DetalhesChamado";
+import FormularioChamado from "../components/FormularioChamado";
 import api from "../services/api";
 
 export default function Chamados() {
@@ -9,6 +10,8 @@ export default function Chamados() {
   const [erro, setErro] = useState("");
   const [tentativa, setTentativa] = useState(0);
   const [chamadoSelecionado, setChamadoSelecionado] = useState(null);
+  const [formulario, setFormulario] = useState(null);
+  const [sucesso, setSucesso] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -52,10 +55,61 @@ export default function Chamados() {
     setTentativa(valor => valor + 1);
   }
 
+  function novoChamado() {
+    setSucesso("");
+    setFormulario({ chamado: null });
+  }
+
+  function editarChamado(chamado) {
+    setSucesso("");
+    setFormulario({ chamado });
+  }
+
+  function cancelarFormulario() {
+    setFormulario(null);
+  }
+
+  function aoSalvar() {
+    setSucesso(
+      formulario.chamado
+        ? "Chamado atualizado com sucesso."
+        : "Chamado criado com sucesso."
+    );
+
+    setFormulario(null);
+    setChamadoSelecionado(null);
+    tentarNovamente();
+  }
+
+  if (formulario) {
+    return (
+      <FormularioChamado
+        key={formulario.chamado?._id ?? "novo"}
+        chamado={formulario.chamado}
+        onSalvo={aoSalvar}
+        onCancelar={cancelarFormulario}
+      />
+    );
+  }
+
   return (
     <section className="page">
       <h2>Meus Chamados</h2>
       <p>Acompanhe e gerencie seus chamados de suporte.</p>
+
+      {!carregando && !erro && (
+        <button
+          type="button"
+          className="botao-primario"
+          onClick={novoChamado}
+        >
+          Novo chamado
+        </button>
+      )}
+
+      {sucesso && (
+        <Mensagem tipo="sucesso">{sucesso}</Mensagem>
+      )}
 
       {carregando && (
         <Mensagem>Carregando chamados...</Mensagem>
@@ -64,7 +118,12 @@ export default function Chamados() {
       {!carregando && erro && (
         <>
           <Mensagem tipo="erro">{erro}</Mensagem>
-          <button type="button" className="botao-detalhes" onClick={tentarNovamente}>
+
+          <button
+            type="button"
+            className="botao-detalhes"
+            onClick={tentarNovamente}
+          >
             Tentar novamente
           </button>
         </>
@@ -96,6 +155,14 @@ export default function Chamados() {
                 {chamadoSelecionado === chamado._id
                   ? "Fechar detalhes"
                   : "Ver detalhes"}
+              </button>
+
+              <button
+                type="button"
+                className="botao-detalhes"
+                onClick={() => editarChamado(chamado)}
+              >
+                Editar chamado
               </button>
 
               {chamadoSelecionado === chamado._id && (
