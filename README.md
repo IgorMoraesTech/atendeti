@@ -121,16 +121,32 @@ O arquivo backend/.env possui as seguintes variáveis:
 |---|---|
 | PORT | 3000 |
 | MONGO_URI | mongodb://127.0.0.1:27017/atendeti |
-| JWT_SECRET | Chave secreta que deve ser gerada localmente |
+| JWT_SECRET | Chave secreta gerada pelo comando apresentado na seção abaixo |
 | FRONTEND_URL | http://localhost:5173 |
 
-Gere uma chave secreta segura executando, na raiz do projeto:
+### Geração da chave secreta JWT
+
+A variável `JWT_SECRET` é utilizada pela API para assinar e validar os tokens de autenticação dos usuários.
+
+Inicialmente, essa variável estará vazia no arquivo `backend/.env`.
+
+Para gerar e configurar automaticamente uma chave segura, execute o comando abaixo no terminal, na raiz do projeto:
 
 ```cmd
 node -e "const fs=require('fs');const p='backend/.env';const chave=require('crypto').randomBytes(32).toString('hex');fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace(/^JWT_SECRET=.*$/m,'JWT_SECRET='+chave));"
 ```
 
-O arquivo .env não deve ser compartilhado nem versionado.
+Esse comando gera uma chave aleatória de 64 caracteres hexadecimais e preenche automaticamente a variável `JWT_SECRET` no arquivo `backend/.env`.
+
+O comando não exibe nenhuma mensagem quando executado com sucesso.
+
+Para conferir, abra o arquivo `backend/.env` em um editor de texto e verifique se a variável `JWT_SECRET` foi preenchida.
+
+Não é necessário criar uma chave manualmente nem utilizar serviços externos.
+
+Cada instalação deve possuir sua própria chave secreta. Execute esse procedimento apenas durante a configuração inicial, pois gerar uma nova chave invalida os tokens anteriores.
+
+Nunca compartilhe a chave secreta nem envie o arquivo `.env` ao GitHub.
 
 O front-end utiliza por padrão o endereço http://localhost:3000/api, configurável pela variável VITE_API_URL.
 
