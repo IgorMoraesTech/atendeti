@@ -1,22 +1,34 @@
-# Testes de segurança da API
+# Testes de segurança e integração
 
 ## Objetivo
 
 Verificar as proteções de autenticação, validação de dados,
-CORS e isolamento dos chamados entre usuários.
+CORS, isolamento dos chamados entre usuários e integração
+entre o front-end e o back-end.
 
-## Execução
+## Testes automatizados da API
 
-Com as dependências instaladas, o MongoDB conectado e o
-arquivo backend/.env configurado, inicie a API.
+### Responsável
 
-Na raiz do repositório, execute:
+José Igor Moraes da Silva.
+
+### Execução
+
+Com as dependências instaladas, o MongoDB em execução e o
+arquivo `backend/.env` configurado, inicie a API na raiz
+do projeto:
+
+```cmd
+npm --prefix backend start
+```
+
+Em outro terminal, na raiz do projeto, execute:
 
 ```cmd
 node backend/scripts/testar-seguranca.js
 ```
 
-## Cenários verificados
+### Cenários verificados
 
 | Categoria | Verificações | Resultado |
 |---|---:|---|
@@ -27,27 +39,90 @@ node backend/scripts/testar-seguranca.js
 | Isolamento entre usuários | 5 | 5/5 |
 | Total | 31 | 31/31 |
 
-## Resultado da execução local
+### Resultado da execução final
 
-Data: 07/12/2026.
-Ambiente: Node.js, Express e MongoDB local.
+- Data: 08/12/2026.
+- Ambiente: Windows, Node.js, Express e MongoDB local.
+- Commit testado: `977a824`.
+- Verificações aprovadas: 31.
+- Verificações reprovadas: 0.
+- Chamado temporário removido ao final da execução.
 
-Todas as 31 verificações foram aprovadas.
-O chamado temporário foi removido ao final.
+## Testes de integração pelo navegador
 
-Também foram verificadas as regras do .gitignore,
-os arquivos versionados e a ausência da chave JWT
-atual nos 27 commits examinados.
+### Responsável
 
-## Observações
+Micael da Silva Gomes.
 
-- Executar somente no ambiente de desenvolvimento ou teste.
+Foram realizados 17 cenários de teste em clone independente,
+utilizando Docker Compose.
+
+Os testes contemplaram:
+
+- Cadastro e login com duas contas.
+- CRUD completo de chamados.
+- Isolamento entre usuários.
+- Renderização segura de conteúdo na listagem e nos detalhes.
+- Tratamento de indisponibilidade da API.
+- Recuperação da conexão.
+- Logout e proteção de rotas.
+- Persistência dos dados.
+
+Todos os 17 cenários registrados foram aprovados.
+
+O relatório detalhado, incluindo ambiente, resultados,
+procedimentos e limitações, está disponível em:
+
+[Relatório de testes do front-end](relatorio-teste-frontend.md).
+
+## Verificações complementares
+
+Na validação final foram confirmados:
+
+- Instalação das dependências do back-end e do front-end.
+- Nenhuma vulnerabilidade reportada pelo npm.
+- Lint com zero erros e zero avisos.
+- Build do front-end concluído com sucesso.
+- Proteção dos arquivos `.env` pelo `.gitignore`.
+- Versionamento somente dos arquivos de exemplo de ambiente.
+- Ausência de commits nos caminhos `.env` e `backend/.env`
+  no histórico examinado.
+- Ausência de problemas no comando `git diff --check`.
+
+## Resultado consolidado
+
+| Responsável | Escopo | Executados | Aprovados | Reprovados |
+|---|---|---:|---:|---:|
+| José Igor Moraes da Silva | Segurança da API | 31 | 31 | 0 |
+| Micael da Silva Gomes | Integração pelo navegador | 17 | 17 | 0 |
+| Total | | 48 | 48 | 0 |
+
+Os cenários possuem escopos diferentes e podem apresentar
+sobreposição entre as verificações.
+
+## Observações e limitações
+
+- Executar os testes somente em ambiente de desenvolvimento
+  ou teste.
 - O script cria duas contas de teste a cada execução.
-- O chamado temporário é removido, mas as contas permanecem no banco.
-- Nenhuma dependência adicional é necessária.
+- O chamado temporário é removido, mas as contas permanecem
+  no banco de dados.
+- Nenhuma dependência adicional é necessária para executar
+  o script além das dependências do projeto.
 - Tokens e chaves secretas não devem ser compartilhados.
-- Os resultados não representam uma auditoria completa de segurança.
-- Os testes de integração e segurança pelo navegador
-  ainda precisam ser concluídos.
+- Os testes pelo navegador foram realizados manualmente.
+- Os testes de XSS estão limitados aos exemplos registrados
+  no relatório do front-end.
+- A expiração natural da sessão pelo navegador foi verificada
+  durante a revisão da issue #14.
+- A ausência de vulnerabilidades reportadas pelo npm não
+  garante a segurança integral da aplicação.
+- Os resultados não representam uma auditoria completa
+  de segurança.
 
-Implementação e testes: José Igor Moraes da Silva.
+## Referências
+
+- [Issue #14](https://github.com/IgorMoraesTech/atendeti/issues/14)
+- [Issue #15](https://github.com/IgorMoraesTech/atendeti/issues/15)
+- [Issue #16](https://github.com/IgorMoraesTech/atendeti/issues/16)
+- [Relatório de testes do front-end](relatorio-teste-frontend.md)
