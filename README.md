@@ -1,8 +1,8 @@
 # AtendeTI
 
-Sistema web para registro e acompanhamento de chamados de suporte de informática.
+Sistema web para registro e acompanhamento de chamados de suporte de informática, desenvolvido utilizando a stack MERN.
 
-Projeto acadêmico da disciplina Linguagens e Tecnologias para Desenvolvimento Web, desenvolvido utilizando a stack MERN.
+Projeto acadêmico da disciplina Linguagens e Tecnologias para Desenvolvimento Web.
 
 ## Integrantes
 
@@ -11,19 +11,21 @@ Projeto acadêmico da disciplina Linguagens e Tecnologias para Desenvolvimento W
 
 ## Objetivo
 
-Permitir que cada usuário registre problemas de informática e acompanhe seus próprios chamados em um único lugar.
+Permitir que cada usuário registre problemas de informática e acompanhe seus próprios chamados em um único lugar, organizando as solicitações por categoria, prioridade e status.
 
 ## Funcionalidades
 
 - Cadastro de usuários.
 - Login e logout.
-- Autenticação e proteção de rotas com JWT.
+- Autenticação JWT e proteção de rotas.
 - Criação, listagem, visualização, edição e exclusão de chamados.
 - Confirmação antes da exclusão.
 - Organização dos chamados por categoria, prioridade e status.
 - Acesso restrito aos chamados do próprio usuário.
+- Validação dos dados enviados.
 - Tratamento de erros e sessões inválidas ou expiradas.
 - Interface responsiva.
+- Execução integrada com Docker Compose.
 
 ## Tecnologias utilizadas
 
@@ -53,11 +55,22 @@ Permitir que cada usuário registre problemas de informática e acompanhe seus p
 - Docker Compose
 - Nginx
 
+### Controle de versão
+
+- Git
+- GitHub
+
 ## Estrutura do projeto
+
+Estrutura simplificada dos principais arquivos e diretórios:
 
 ```text
 atendeti/
 ├── backend/
+│   ├── scripts/
+│   │   ├── README.md
+│   │   ├── relatorio-teste-frontend.md
+│   │   └── testar-seguranca.js
 │   ├── src/
 │   │   ├── controllers/
 │   │   ├── middlewares/
@@ -68,7 +81,8 @@ atendeti/
 │   ├── .env.example
 │   ├── Dockerfile
 │   ├── package.json
-│   └── package-lock.json
+│   ├── package-lock.json
+│   └── README.md
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
@@ -78,7 +92,8 @@ atendeti/
 │   ├── Dockerfile
 │   ├── nginx.conf
 │   ├── package.json
-│   └── package-lock.json
+│   ├── package-lock.json
+│   └── README.md
 ├── .env.example
 ├── .gitignore
 ├── compose.yaml
@@ -88,13 +103,16 @@ atendeti/
 
 ## Executar com Docker Compose (recomendado)
 
-O Docker Compose permite executar o front-end, o back-end e o MongoDB de forma integrada, sem instalar manualmente as dependências do projeto ou configurar um servidor MongoDB no computador.
+Esta é a forma recomendada para executar e avaliar o projeto.
 
-### Pré-requisitos para Docker
+O Docker Compose permite iniciar o front-end, o back-end e o MongoDB de forma integrada, sem instalar manualmente as dependências da aplicação ou configurar um servidor MongoDB no computador.
+
+### Pré-requisitos
 
 - Git.
 - Docker Desktop em execução ou Docker Engine com Docker Compose.
 - Node.js 24 LTS para gerar a chave secreta JWT.
+- Conexão com a internet para baixar as imagens e dependências na primeira instalação.
 
 Downloads:
 
@@ -102,14 +120,30 @@ Downloads:
 - Docker Desktop: https://www.docker.com/products/docker-desktop/
 - Node.js: https://nodejs.org/
 
-### 1. Clonar o repositório
+### 1. Verificar a instalação das ferramentas
+
+Abra o terminal e execute:
+
+```cmd
+git --version
+node --version
+docker --version
+docker compose version
+docker info
+```
+
+O Docker deve estar em execução antes de continuar.
+
+### 2. Clonar o repositório
 
 ```cmd
 git clone https://github.com/IgorMoraesTech/atendeti.git
 cd atendeti
 ```
 
-### 2. Configurar as variáveis de ambiente
+Os próximos comandos devem ser executados na raiz do projeto, onde está localizado o arquivo `compose.yaml`.
+
+### 3. Configurar o ambiente
 
 Na execução com Docker, o arquivo `.env` deve ficar na raiz do projeto.
 
@@ -131,39 +165,47 @@ No Linux ou macOS:
 cp .env.example .env
 ```
 
-### 3. Gerar a chave secreta JWT
+Execute a cópia apenas na configuração inicial. Caso já exista um arquivo `.env` configurado, não o sobrescreva.
 
-Execute o comando abaixo na raiz do projeto:
+### 4. Gerar a chave secreta JWT
+
+A variável `JWT_SECRET` é utilizada pela API para assinar e validar os tokens de autenticação dos usuários.
+
+Inicialmente, essa variável estará vazia no arquivo `.env`.
+
+Execute o seguinte comando na raiz do projeto:
 
 ```cmd
 node -e "const fs=require('fs');fs.writeFileSync('.env','JWT_SECRET='+require('crypto').randomBytes(32).toString('hex')+'\n');"
 ```
 
-O comando gera uma chave aleatória de 64 caracteres hexadecimais e preenche automaticamente o arquivo `.env`.
+O comando gera uma chave aleatória de 64 caracteres hexadecimais e grava automaticamente a variável `JWT_SECRET` no arquivo `.env`.
 
 Não será exibida nenhuma mensagem caso o comando seja executado com sucesso.
 
-A chave JWT é utilizada pela API para assinar e validar os tokens de autenticação.
+Para conferir, abra o arquivo `.env` em um editor de texto e verifique se a variável foi preenchida.
 
-Cada instalação deve possuir sua própria chave. Execute esse procedimento apenas durante a configuração inicial.
+Não é necessário criar uma chave manualmente nem utilizar serviços externos.
 
-Não compartilhe a chave nem versione o arquivo `.env`.
+Cada instalação deve possuir sua própria chave secreta. Execute esse procedimento apenas durante a configuração inicial, pois uma nova chave invalida os tokens anteriores.
 
-### 4. Validar a configuração
+Nunca compartilhe a chave secreta nem envie o arquivo `.env` ao GitHub.
+
+### 5. Validar a configuração
 
 ```cmd
 docker compose config --quiet
 ```
 
-Se não houver mensagens de erro, prossiga para a próxima etapa.
+Se não houver mensagens de erro, prossiga.
 
-### 5. Construir e iniciar os serviços
+### 6. Construir e iniciar os serviços
 
 ```cmd
 docker compose up -d --build
 ```
 
-Na primeira execução, o Docker realizará o download das imagens e instalará as dependências necessárias. Esse processo pode demorar alguns minutos.
+Na primeira execução, o Docker realizará o download das imagens e instalará as dependências necessárias.
 
 Verifique a situação dos serviços:
 
@@ -179,13 +221,17 @@ Os três serviços devem estar em execução:
 | backend | API REST | Healthy |
 | frontend | Interface React servida pelo Nginx | Running |
 
-### 6. Acessar a aplicação
+### 7. Acessar a aplicação
 
-- Interface: http://localhost:5173
-- API: http://localhost:3000/api
-- Verificação da API: http://localhost:3000/api/health
+| Serviço | Endereço |
+|---|---|
+| Interface | http://localhost:5173 |
+| API | http://localhost:3000/api |
+| Verificação da API | http://localhost:3000/api/health |
 
-O endpoint de verificação da API deve retornar:
+Abra o endereço de verificação da API no navegador.
+
+A resposta esperada é:
 
 ```json
 {
@@ -193,11 +239,15 @@ O endpoint de verificação da API deve retornar:
 }
 ```
 
-Acesse a interface, crie uma conta e faça login para começar a utilizar o sistema.
+Em seguida, acesse a interface em http://localhost:5173.
+
+Crie uma conta e faça login para começar a utilizar o sistema.
 
 Não é necessário possuir uma conta ou dados previamente cadastrados.
 
-### 7. Encerrar a aplicação
+### 8. Encerrar a aplicação
+
+Na raiz do projeto, execute:
 
 ```cmd
 docker compose down
@@ -216,30 +266,31 @@ docker compose up -d
 ### Observações
 
 - Não execute simultaneamente a aplicação pelo npm e pelo Docker, pois ambas utilizam as portas 3000 e 5173.
+- Não é necessário iniciar manualmente o MongoDB, o Express ou o Vite ao utilizar Docker.
 - O MongoDB utiliza a rede interna do Docker, sem exposição direta de sua porta no computador anfitrião.
-- A configuração foi desenvolvida para execução e avaliação em ambiente local, não para uso em produção.
-- Consulte também a [documentação complementar do Docker](DOCKER.md).
+- A configuração foi desenvolvida para execução e avaliação em ambiente local.
+- Consulte a [documentação complementar do Docker](DOCKER.md) para detalhes da infraestrutura e solução de problemas.
 
 ## Execução manual pelo npm (alternativa ao Docker)
 
-As instruções a seguir são destinadas a quem deseja executar o projeto diretamente no computador, sem utilizar contêineres.
+Esta opção permite executar o projeto diretamente no computador, sem utilizar contêineres.
 
 ### Pré-requisitos
 
 - Git.
 - Node.js 24 LTS.
 - npm.
-- MongoDB Community Server.
-
-O MongoDB deve estar instalado e em execução.
+- MongoDB Community Server instalado e em execução.
 
 Download do MongoDB:
 
 https://www.mongodb.com/try/download/community
 
-## Instalação
+Caso a aplicação esteja em execução pelo Docker, encerre os contêineres antes de iniciar a execução manual.
 
-Clone o repositório:
+### 1. Instalação
+
+Caso ainda não tenha clonado o projeto:
 
 ```cmd
 git clone https://github.com/IgorMoraesTech/atendeti.git
@@ -253,14 +304,20 @@ npm --prefix backend ci
 npm --prefix frontend ci
 ```
 
-## Configuração do ambiente
+### 2. Configuração do ambiente
 
-Crie o arquivo de configuração do back-end.
+Na execução manual, o arquivo de configuração deve ficar dentro da pasta `backend`.
 
 No Windows (CMD):
 
 ```cmd
 copy backend\.env.example backend\.env
+```
+
+No Windows (PowerShell):
+
+```powershell
+Copy-Item backend/.env.example backend/.env
 ```
 
 No Linux ou macOS:
@@ -269,44 +326,46 @@ No Linux ou macOS:
 cp backend/.env.example backend/.env
 ```
 
-O arquivo backend/.env possui as seguintes variáveis:
+Execute essa etapa apenas na configuração inicial. Não sobrescreva um arquivo de ambiente já configurado.
+
+O arquivo `backend/.env` possui as seguintes variáveis:
 
 | Variável | Valor inicial ou finalidade |
 |---|---|
 | PORT | 3000 |
 | MONGO_URI | mongodb://127.0.0.1:27017/atendeti |
-| JWT_SECRET | Chave secreta gerada pelo comando apresentado na seção abaixo |
+| JWT_SECRET | Chave secreta gerada pelo comando apresentado abaixo |
 | FRONTEND_URL | http://localhost:5173 |
 
-### Geração da chave secreta JWT
+#### Geração da chave secreta JWT
 
 A variável `JWT_SECRET` é utilizada pela API para assinar e validar os tokens de autenticação dos usuários.
 
 Inicialmente, essa variável estará vazia no arquivo `backend/.env`.
 
-Para gerar e configurar automaticamente uma chave segura, execute o comando abaixo no terminal, na raiz do projeto:
+Para gerar e configurar automaticamente uma chave segura, execute o comando abaixo na raiz do projeto:
 
 ```cmd
 node -e "const fs=require('fs');const p='backend/.env';const chave=require('crypto').randomBytes(32).toString('hex');fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace(/^JWT_SECRET=.*$/m,'JWT_SECRET='+chave));"
 ```
 
-Esse comando gera uma chave aleatória de 64 caracteres hexadecimais e preenche automaticamente a variável `JWT_SECRET` no arquivo `backend/.env`.
+Esse comando gera uma chave aleatória de 64 caracteres hexadecimais e preenche automaticamente a variável `JWT_SECRET`, preservando as demais configurações do arquivo.
 
 O comando não exibe nenhuma mensagem quando executado com sucesso.
 
-Para conferir, abra o arquivo `backend/.env` em um editor de texto e verifique se a variável `JWT_SECRET` foi preenchida.
+Para conferir, abra o arquivo `backend/.env` em um editor de texto e verifique se a variável foi preenchida.
 
 Não é necessário criar uma chave manualmente nem utilizar serviços externos.
 
-Cada instalação deve possuir sua própria chave secreta. Execute esse procedimento apenas durante a configuração inicial, pois gerar uma nova chave invalida os tokens anteriores.
+Cada instalação deve possuir sua própria chave. Execute esse procedimento apenas durante a configuração inicial.
 
 Nunca compartilhe a chave secreta nem envie o arquivo `.env` ao GitHub.
 
-O front-end utiliza por padrão o endereço http://localhost:3000/api, configurável pela variável VITE_API_URL.
+O front-end utiliza por padrão o endereço `http://localhost:3000/api`, configurável pela variável `VITE_API_URL`.
 
-## Execução
+### 3. Iniciar o back-end
 
-### Back-end
+Certifique-se de que o MongoDB está em execução.
 
 No primeiro terminal, na raiz do projeto:
 
@@ -314,18 +373,24 @@ No primeiro terminal, na raiz do projeto:
 npm --prefix backend start
 ```
 
-### Front-end
+A API deverá iniciar na porta 3000.
 
-No segundo terminal, na raiz do projeto:
+Mantenha esse terminal aberto.
+
+### 4. Iniciar o front-end
+
+Abra um segundo terminal, acesse a raiz do projeto e execute:
 
 ```cmd
 npm --prefix frontend run dev
 ```
 
-### Endereços
+Mantenha os dois terminais abertos enquanto estiver utilizando a aplicação.
+
+### 5. Acessar a aplicação
 
 - Interface: http://localhost:5173
-- API: http://localhost:3000
+- API: http://localhost:3000/api
 - Verificação da API: http://localhost:3000/api/health
 
 A rota de verificação deve retornar:
@@ -336,7 +401,7 @@ A rota de verificação deve retornar:
 }
 ```
 
-Para encerrar os servidores, pressione Ctrl+C nos respectivos terminais.
+Para encerrar os servidores, pressione `Ctrl+C` nos respectivos terminais.
 
 ## Como utilizar
 
@@ -348,7 +413,17 @@ Para encerrar os servidores, pressione Ctrl+C nos respectivos terminais.
 6. Utilize os botões para visualizar, editar ou excluir chamados.
 7. Clique em Sair para encerrar a sessão.
 
-Não é necessário possuir dados previamente cadastrados no banco.
+Cada usuário possui acesso somente aos próprios chamados.
+
+### Exemplo de chamado
+
+| Campo | Valor de exemplo |
+|---|---|
+| Título | Computador lento |
+| Descrição | O computador apresenta lentidão ao abrir programas. |
+| Categoria | Hardware |
+| Prioridade | Média |
+| Status | Aberto |
 
 ## Dados de um chamado
 
@@ -365,6 +440,8 @@ Não é necessário possuir dados previamente cadastrados no banco.
 O proprietário é definido automaticamente pela API a partir do usuário autenticado.
 
 ## Endpoints da API
+
+Endereço base: `http://localhost:3000/api`.
 
 | Método | Endpoint | Autenticação | Sucesso |
 |---|---|---|---|
@@ -384,7 +461,9 @@ As requisições protegidas devem utilizar o cabeçalho:
 Authorization: Bearer TOKEN
 ```
 
-Requisições com corpo JSON devem utilizar:
+Substitua `TOKEN` pelo token recebido após o login.
+
+As requisições com corpo JSON devem utilizar:
 
 ```http
 Content-Type: application/json
@@ -392,7 +471,7 @@ Content-Type: application/json
 
 ### Exemplo de cadastro
 
-POST /api/auth/register
+`POST /api/auth/register`
 
 ```json
 {
@@ -404,7 +483,7 @@ POST /api/auth/register
 
 ### Exemplo de login
 
-POST /api/auth/login
+`POST /api/auth/login`
 
 ```json
 {
@@ -417,7 +496,7 @@ A resposta de um login bem-sucedido contém o token JWT e os dados públicos do 
 
 ### Exemplo de criação de chamado
 
-POST /api/chamados
+`POST /api/chamados`
 
 ```json
 {
@@ -431,7 +510,7 @@ POST /api/chamados
 
 ### Exemplo de edição de chamado
 
-PATCH /api/chamados/:id
+`PATCH /api/chamados/:id`
 
 ```json
 {
@@ -440,21 +519,38 @@ PATCH /api/chamados/:id
 }
 ```
 
-Substitua :id pelo identificador do chamado retornado pela API.
+Substitua `:id` pelo identificador do chamado retornado pela API.
+
+### Códigos de resposta
+
+| Código | Significado |
+|---|---|
+| 200 | Requisição realizada com sucesso |
+| 201 | Recurso criado |
+| 204 | Exclusão realizada com sucesso |
+| 400 | Requisição ou dados inválidos |
+| 401 | Autenticação ausente ou inválida |
+| 404 | Recurso não encontrado ou não pertencente ao usuário |
+| 409 | Conflito, como cadastro de e-mail já existente |
+| 413 | Corpo da requisição acima do limite permitido |
+| 500 | Erro interno do servidor |
 
 ## Autenticação e segurança
 
-- Senhas armazenadas como hashes utilizando bcrypt.
+A aplicação implementa as seguintes medidas:
+
+- Armazenamento de senhas como hashes utilizando bcrypt.
 - Tokens JWT assinados com HS256 e validade de 24 horas.
 - Middleware de autenticação nas rotas protegidas.
 - Autorização baseada no proprietário do chamado.
 - Validação de campos, tipos e valores no back-end.
 - Restrição dos campos aceitos nas operações de cadastro e chamados.
+- Rejeição de objetos e operadores indevidos nos campos de entrada.
 - Configuração de origens permitidas pelo CORS.
 - Tratamento centralizado de erros da API.
 - Renderização de conteúdo do usuário como texto no React.
 - Segredos mantidos em variáveis de ambiente.
-- Arquivo .env protegido pelo .gitignore.
+- Arquivos `.env` protegidos pelo `.gitignore`.
 
 O token JWT é mantido em memória no front-end e enviado pelo Axios nas requisições autenticadas.
 
@@ -464,31 +560,127 @@ O logout remove o token e o estado de autenticação do cliente, mas não revoga
 
 Respostas HTTP 401 referentes à sessão autenticada são tratadas pelo front-end, que redireciona o usuário ao login.
 
-## Verificação de qualidade
+## Testes e verificação de qualidade
 
-Na raiz do projeto, execute:
+### Verificações do front-end
+
+Com as dependências do front-end instaladas, execute na raiz do projeto:
 
 ```cmd
 npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
+Na validação realizada em 08/12/2026:
+
+- Lint: zero erros e zero avisos.
+- Build: concluído com sucesso.
+- Instalação das dependências: concluída com sucesso.
+- npm: nenhuma vulnerabilidade reportada na instalação verificada.
+
+### Testes automatizados de segurança da API
+
+Utilize o ambiente de execução manual pelo npm, com o MongoDB local em execução e o arquivo `backend/.env` devidamente configurado.
+
+Inicie a API:
+
+```cmd
+npm --prefix backend start
+```
+
+Em outro terminal, na raiz do projeto:
+
+```cmd
+node backend/scripts/testar-seguranca.js
+```
+
+O script verifica os seguintes cenários:
+
+| Categoria | Verificações aprovadas |
+|---|---:|
+| CORS | 3/3 |
+| Autenticação e JWT | 7/7 |
+| Prevenção de injeção NoSQL | 6/6 |
+| Validação de dados | 10/10 |
+| Isolamento entre usuários | 5/5 |
+| Total | 31/31 |
+
+O script deve ser executado somente em ambientes de desenvolvimento ou teste.
+
+A cada execução, são criadas duas contas fictícias de teste. O chamado temporário é removido ao final, mas as contas permanecem no banco.
+
+### Testes de integração pelo navegador
+
+Foram registrados 17 cenários aprovados em clone independente, utilizando Docker Compose.
+
+Os testes contemplaram:
+
+- Cadastro e login com duas contas.
+- CRUD completo.
+- Isolamento entre usuários.
+- Renderização segura de conteúdo na listagem e nos detalhes.
+- Tratamento de indisponibilidade da API.
+- Recuperação da conexão.
+- Logout e proteção de rotas.
+- Persistência dos dados.
+
+### Testes da infraestrutura Docker
+
+A configuração Docker foi implementada e revisada pelos integrantes do projeto.
+
+Foram verificados:
+
+- Construção das imagens.
+- Inicialização dos três serviços.
+- Healthchecks do MongoDB e da API.
+- Cadastro, login e CRUD completo.
+- Cancelamento e confirmação da exclusão.
+- Logout e proteção de rotas.
+- Persistência dos dados após remoção e recriação dos contêineres.
+- Encerramento dos serviços sem remoção do volume.
+- Proteção dos arquivos de ambiente.
+
+### Resultados consolidados
+
+| Escopo | Responsável | Resultado |
+|---|---|---|
+| Testes automatizados da API | José Igor Moraes da Silva | 31/31 |
+| Testes de integração pelo navegador | Micael da Silva Gomes | 17/17 |
+| Total da issue #15 | Ambos | 48/48 |
+
+Os cenários possuem escopos diferentes e podem apresentar sobreposição.
+
+Os procedimentos, resultados detalhados e limitações estão disponíveis em:
+
+- [Testes de segurança e integração](backend/scripts/README.md)
+- [Relatório de testes do front-end](backend/scripts/relatorio-teste-frontend.md)
+- [Issue #15 — Segurança e integração](https://github.com/IgorMoraesTech/atendeti/issues/15)
+- [Pull Request #36 — Testes de segurança e integração](https://github.com/IgorMoraesTech/atendeti/pull/36)
+- [Issue #16 — Docker Compose](https://github.com/IgorMoraesTech/atendeti/issues/16)
+- [Pull Request #35 — Infraestrutura Docker](https://github.com/IgorMoraesTech/atendeti/pull/35)
+
+Os resultados não representam uma auditoria completa de segurança.
+
 ## Organização do trabalho
 
-O desenvolvimento foi dividido em issues e realizado em branches separadas, com integração por Pull Requests.
+O desenvolvimento foi dividido em issues e realizado em branches separadas, com integração por Pull Requests e revisão das implementações.
 
 ### José Igor Moraes da Silva
 
 - Estrutura inicial da API com Node.js e Express.
 - Conexão com MongoDB e modelagem de usuários.
 - Cadastro de usuários, validação e hash de senhas com bcrypt.
-- Autenticação JWT e middleware de proteção de rotas.
+- Implementação do login e autenticação JWT.
+- Middleware de proteção de rotas.
 - Endpoints de criação, listagem e exclusão de chamados.
 - Tratamento centralizado de erros da API.
 - Telas de cadastro e login integradas ao back-end.
 - Formulário reutilizável para criação e edição de chamados.
-- Testes automatizados de segurança da API.
+- Implementação e execução dos testes automatizados de segurança da API.
+- Revisão independente da infraestrutura Docker.
 - Consolidação da documentação do projeto.
+
+Issues individuais: #2, #3, #4, #5, #7, #9, #11 e #13.
 
 ### Micael da Silva Gomes
 
@@ -501,62 +693,45 @@ O desenvolvimento foi dividido em issues e realizado em branches separadas, com 
 - Logout e tratamento de sessões expiradas.
 - Configuração dos Dockerfiles e Docker Compose.
 - Configuração do Nginx e persistência do MongoDB.
+- Execução e documentação dos testes de integração pelo navegador.
+
+Issues individuais: #6, #8, #10, #12, #14 e #16.
 
 ### Atividades compartilhadas
 
-- Definição do escopo e planejamento do projeto.
+- Organização do repositório e definição do escopo.
+- Planejamento e divisão das atividades.
 - Revisão de código e Pull Requests.
-- Testes de integração e funcionamento da aplicação.
-- Verificação dos requisitos de entrega.
+- Testes de segurança e integração.
+- Documentação e validação da instalação.
+- Conferência dos requisitos e entrega acadêmica.
+
+Issues compartilhadas: #1, #15, #17 e #18.
 
 O histórico de issues, commits e Pull Requests registra as contribuições dos integrantes ao longo do desenvolvimento.
 
-## Documentação complementar
-
-- [Documentação do Docker](DOCKER.md)
-- [Documentação do back-end](backend/README.md)
-- [Documentação do front-end](frontend/README.md)
-- [Issues do projeto](https://github.com/IgorMoraesTech/atendeti/issues)
-- [Pull Requests](https://github.com/IgorMoraesTech/atendeti/pulls)
-
 ## Limitações
 
-- Cada usuário gerencia seus próprios chamados.
+- Cada usuário gerencia somente seus próprios chamados.
 - Não há perfis separados de administrador e técnico.
 - A autenticação não persiste após recarregar a página.
 - O logout local não revoga tokens previamente emitidos.
-- O projeto foi desenvolvido para fins acadêmicos e não representa uma aplicação auditada para uso em produção.
+- A configuração Docker utiliza um MongoDB sem autenticação própria, restrito à rede interna dos contêineres.
+- O projeto foi desenvolvido para fins acadêmicos e execução local.
+- A aplicação não foi submetida a uma auditoria completa para utilização em produção.
 
-## Validação final
+## Documentação complementar
 
-### Docker Compose
+- [Documentação do back-end](backend/README.md)
+- [Documentação do front-end](frontend/README.md)
+- [Documentação do Docker](DOCKER.md)
+- [Testes de segurança e integração](backend/scripts/README.md)
+- [Relatório de testes do front-end](backend/scripts/relatorio-teste-frontend.md)
 
-A execução com Docker Compose foi implementada, revisada e validada pelos integrantes do projeto.
+## Acompanhamento do projeto
 
-Durante a revisão independente, foram verificados:
+- [Issues](https://github.com/IgorMoraesTech/atendeti/issues)
+- [Pull Requests](https://github.com/IgorMoraesTech/atendeti/pulls)
+- [Validação da documentação e instalação](https://github.com/IgorMoraesTech/atendeti/issues/17)
 
-- Construção das imagens.
-- Inicialização dos três serviços.
-- Healthchecks do MongoDB e da API.
-- Cadastro e login.
-- Criação, listagem, visualização, edição e exclusão de chamados.
-- Cancelamento da exclusão.
-- Logout e proteção de rotas.
-- Persistência dos dados após remoção e recriação dos contêineres.
-- Encerramento dos serviços sem remoção do volume.
-- Proteção do arquivo `.env`.
-
-Todos os cenários previstos para essa revisão foram aprovados.
-
-Evidências:
-
-- [Issue #16](https://github.com/IgorMoraesTech/atendeti/issues/16)
-- [Pull Request #35](https://github.com/IgorMoraesTech/atendeti/pull/35)
-
-### Segurança e integração
-
-Os testes finais de segurança e integração são acompanhados na issue #15.
-
-### Instalação em clone limpo
-
-A validação final das instruções de instalação é acompanhada na issue #17.
+O repositório reúne o código-fonte, as configurações de execução, a documentação e os registros das atividades realizadas durante o desenvolvimento.
