@@ -110,15 +110,16 @@ O Docker Compose permite iniciar o front-end, o back-end e o MongoDB de forma in
 ### Pré-requisitos
 
 - Git.
-- Docker Desktop em execução ou Docker Engine com Docker Compose.
-- Node.js 24 LTS para gerar a chave secreta JWT.
+- Docker Desktop em execução ou Docker Engine com Docker Compose compatível com a opção `--wait`.
 - Conexão com a internet para baixar as imagens e dependências na primeira instalação.
+- Portas 3000 e 5173 disponíveis no computador.
+
+Não é necessário instalar Node.js, npm, MongoDB ou outras dependências da aplicação diretamente no computador. Essas ferramentas são disponibilizadas pelos contêineres Docker.
 
 Downloads:
 
 - Git: https://git-scm.com/downloads
 - Docker Desktop: https://www.docker.com/products/docker-desktop/
-- Node.js: https://nodejs.org/
 
 ### 1. Verificar a instalação das ferramentas
 
@@ -126,7 +127,6 @@ Abra o terminal e execute:
 
 ```cmd
 git --version
-node --version
 docker --version
 docker compose version
 docker info
@@ -171,23 +171,41 @@ Execute a cópia apenas na configuração inicial. Caso já exista um arquivo `.
 
 A variável `JWT_SECRET` é utilizada pela API para assinar e validar os tokens de autenticação dos usuários.
 
-Inicialmente, essa variável estará vazia no arquivo `.env`.
+Inicialmente, essa variável estará vazia no arquivo `.env` criado a partir do `.env.example`.
 
-Execute o seguinte comando na raiz do projeto:
+A geração da chave será realizada pelo próprio Docker, utilizando um contêiner temporário com Node.js. Portanto, não é necessário instalar o Node.js no computador.
 
-```cmd
-node -e "const fs=require('fs');fs.writeFileSync('.env','JWT_SECRET='+require('crypto').randomBytes(32).toString('hex')+'\n');"
+Execute o seguinte comando na raiz do projeto, em uma única linha. O comando pode ser utilizado no CMD, PowerShell, Linux e macOS:
+
+```bash
+docker run --rm --mount "type=bind,source=./.env,target=/tmp/atendeti.env" node:24-bookworm-slim node -e "const fs=require('node:fs');const p='/tmp/atendeti.env';const s=fs.readFileSync(p,'utf8');const r=/^JWT_SECRET=[ \t]*(?=\r?$)/m;if(r.test(s)){fs.writeFileSync(p,s.replace(r,'JWT_SECRET='+require('node:crypto').randomBytes(32).toString('hex')));console.log('JWT_SECRET configurada.')}else{console.error('JWT_SECRET ausente ou ja preenchida.');process.exitCode=1;}"
 ```
 
-O comando gera uma chave aleatória de 64 caracteres hexadecimais e grava automaticamente a variável `JWT_SECRET` no arquivo `.env`.
+Na primeira execução, caso a imagem Node.js ainda não esteja disponível no computador, o Docker realizará seu download automaticamente.
 
-Não será exibida nenhuma mensagem caso o comando seja executado com sucesso.
+O comando:
 
-Para conferir, abra o arquivo `.env` em um editor de texto e verifique se a variável foi preenchida.
+- Cria um contêiner temporário com Node.js.
+- Permite que o contêiner acesse o arquivo `.env` da raiz do projeto.
+- Gera uma chave aleatória de 64 caracteres hexadecimais.
+- Preenche a variável `JWT_SECRET`, preservando as demais configurações do arquivo.
+- Remove automaticamente o contêiner temporário após a execução.
 
-Não é necessário criar uma chave manualmente nem utilizar serviços externos.
+Resultado esperado:
 
-Cada instalação deve possuir sua própria chave secreta. Execute esse procedimento apenas durante a configuração inicial, pois uma nova chave invalida os tokens anteriores.
+```text
+JWT_SECRET configurada.
+```
+
+Caso a variável esteja ausente ou já tenha sido preenchida, o comando não modificará o arquivo e apresentará a seguinte mensagem:
+
+```text
+JWT_SECRET ausente ou ja preenchida.
+```
+
+Se a chave já estiver configurada, não é necessário gerá-la novamente. Caso a variável esteja ausente, confira se o arquivo `.env` foi criado corretamente a partir do `.env.example`.
+
+Cada instalação deve possuir sua própria chave secreta. A substituição da chave invalida os tokens anteriormente emitidos.
 
 Nunca compartilhe a chave secreta nem envie o arquivo `.env` ao GitHub.
 
@@ -202,10 +220,22 @@ Se não houver mensagens de erro, prossiga.
 ### 6. Construir e iniciar os serviços
 
 ```cmd
-docker compose up -d --build
+docker compose up -d --build --wait
 ```
 
-Na primeira execução, o Docker realizará o download das imagens e instalará as dependências necessárias.
+Na primeira execução, o Docker realizará o download das imagens, instalará as dependências necessárias e construirá as imagens da aplicação.
+
+As opções utilizadas nesse comando são:
+
+- `-d`: executa os serviços em segundo plano.
+- `--build`: constrói as imagens da aplicação antes de iniciar os serviços.
+- `--wait`: aguarda os serviços atingirem o estado de execução ou de saúde esperado.
+
+O MongoDB e o back-end possuem verificações automáticas de saúde (healthchecks). O front-end é verificado pelo estado de execução do seu contêiner.
+
+O tempo necessário para concluir a inicialização pode variar conforme o desempenho do computador, a velocidade da conexão com a internet e a disponibilidade das imagens Docker.
+
+Aguarde a conclusão do comando antes de acessar a aplicação. Caso ocorra algum erro, consulte a seção de solução de problemas do [DOCKER.md](DOCKER.md).
 
 Verifique a situação dos serviços:
 
@@ -258,7 +288,7 @@ Os contêineres serão removidos, mas os dados permanecerão armazenados no volu
 Para iniciar novamente:
 
 ```cmd
-docker compose up -d
+docker compose up -d --wait
 ```
 
 **Atenção:** não utilize `docker compose down -v` como procedimento normal de encerramento, pois essa opção remove também o volume de dados.
@@ -270,6 +300,122 @@ docker compose up -d
 - O MongoDB utiliza a rede interna do Docker, sem exposição direta de sua porta no computador anfitrião.
 - A configuração foi desenvolvida para execução e avaliação em ambiente local.
 - Consulte a [documentação complementar do Docker](DOCKER.md) para detalhes da infraestrutura e solução de problemas.
+
+
+### Instalação e testes em ambiente limpo e isolado
+
+Para uma primeira instalação do AtendeTI, os procedimentos anteriores são suficientes.
+
+Entretanto, caso o projeto já tenha sido executado anteriormente no mesmo computador, é importante considerar que os dados do MongoDB são armazenados em um volume persistente do Docker.
+
+Clonar novamente o repositório em outra pasta não garante, por si só, que o banco de dados estará vazio.
+
+Isso ocorre porque o nome padrão do projeto Docker é `atendeti`, definido no arquivo `compose.yaml`, e seu volume de dados é identificado como `atendeti_mongo_data`.
+
+Para realizar uma avaliação independente, sem reutilizar os dados de uma instalação anterior, siga os procedimentos abaixo.
+
+#### 1. Criar um clone independente
+
+Em uma pasta de sua preferência, execute:
+
+```cmd
+git clone https://github.com/IgorMoraesTech/atendeti.git atendeti-teste-01
+cd atendeti-teste-01
+```
+
+#### 2. Configurar o ambiente
+
+Crie o arquivo `.env` a partir do `.env.example` e gere uma nova chave JWT utilizando os procedimentos descritos nas etapas 3 e 4 da execução com Docker Compose.
+
+Não copie o arquivo `.env` de uma instalação anterior.
+
+#### 3. Definir um nome independente para o projeto Docker
+
+Neste exemplo, será utilizado o nome `atendeti-teste-01`.
+
+Antes de iniciar, verifique se já existem contêineres ou volumes associados a esse nome:
+
+```cmd
+docker ps -a --filter label=com.docker.compose.project=atendeti-teste-01
+docker volume ls --filter name=atendeti-teste-01_mongo_data
+```
+
+Caso existam recursos de um teste anterior, escolha outro nome ainda não utilizado, como `atendeti-teste-02`, e mantenha esse mesmo nome nos próximos comandos.
+
+Certifique-se também de que as portas 3000 e 5173 estão disponíveis.
+
+A utilização de nomes diferentes separa os contêineres, as redes e os volumes, mas não altera as portas publicadas no computador.
+
+#### 4. Validar e iniciar o ambiente de teste
+
+```cmd
+docker compose -p atendeti-teste-01 config --quiet
+docker compose -p atendeti-teste-01 up -d --build --wait
+```
+
+A opção `-p` define um nome independente para o projeto Docker.
+
+Verifique os serviços:
+
+```cmd
+docker compose -p atendeti-teste-01 ps
+```
+
+Nesse ambiente, o MongoDB utilizará um volume independente chamado `atendeti-teste-01_mongo_data`.
+
+Se esse volume ainda não existia, o banco de dados será iniciado sem os usuários e chamados das instalações anteriores.
+
+O Docker poderá reutilizar imagens e caches de construção disponíveis no computador. Essa reutilização não significa que os dados do banco de uma instalação anterior serão utilizados.
+
+#### 5. Testar a aplicação
+
+Acesse:
+
+- Interface: http://localhost:5173
+- Verificação da API: http://localhost:3000/api/health
+
+Para verificar o funcionamento de ponta a ponta:
+
+1. Crie uma conta de teste.
+2. Realize o login.
+3. Crie dois chamados.
+4. Verifique se os chamados aparecem na listagem.
+5. Visualize os detalhes de um chamado.
+6. Edite um chamado e confira se as alterações foram salvas.
+7. Exclua um dos chamados e mantenha o outro cadastrado.
+8. Realize o logout.
+9. Crie uma segunda conta e realize o login.
+10. Verifique se a segunda conta não consegue visualizar o chamado da primeira.
+11. Realize o logout e entre novamente na primeira conta.
+12. Confirme que o chamado não excluído continua cadastrado.
+
+Não é necessário possuir contas ou dados previamente cadastrados.
+
+#### 6. Encerrar o ambiente de teste
+
+Para encerrar os serviços e preservar os dados do teste:
+
+```cmd
+docker compose -p atendeti-teste-01 down
+```
+
+Para iniciar novamente esse mesmo ambiente:
+
+```cmd
+docker compose -p atendeti-teste-01 up -d --wait
+```
+
+Caso não seja mais necessário preservar os dados e o objetivo seja remover o ambiente descartável de teste, execute:
+
+```cmd
+docker compose -p atendeti-teste-01 down -v
+```
+
+**Atenção:** a opção `-v` remove também o volume de dados do projeto informado, excluindo permanentemente os usuários e chamados armazenados nele.
+
+Utilize esse comando somente quando tiver certeza de que os dados daquele ambiente podem ser descartados.
+
+Não execute comandos de limpeza global do Docker, pois eles podem afetar recursos de outros projetos existentes no computador.
 
 ## Execução manual pelo npm (alternativa ao Docker)
 
