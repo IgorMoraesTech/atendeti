@@ -47,6 +47,12 @@ Permitir que cada usuário registre problemas de informática e acompanhe seus p
 - CSS
 - Oxlint
 
+### Infraestrutura
+
+- Docker
+- Docker Compose
+- Nginx
+
 ## Estrutura do projeto
 
 ```text
@@ -58,19 +64,167 @@ atendeti/
 │   │   ├── models/
 │   │   ├── routes/
 │   │   └── server.js
+│   ├── .dockerignore
 │   ├── .env.example
-│   └── package.json
+│   ├── Dockerfile
+│   ├── package.json
+│   └── package-lock.json
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
 │   │   ├── pages/
 │   │   └── services/
-│   └── package.json
+│   ├── .dockerignore
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   ├── package.json
+│   └── package-lock.json
+├── .env.example
 ├── .gitignore
+├── compose.yaml
+├── DOCKER.md
 └── README.md
 ```
 
-## Pré-requisitos
+## Executar com Docker Compose (recomendado)
+
+O Docker Compose permite executar o front-end, o back-end e o MongoDB de forma integrada, sem instalar manualmente as dependências do projeto ou configurar um servidor MongoDB no computador.
+
+### Pré-requisitos para Docker
+
+- Git.
+- Docker Desktop em execução ou Docker Engine com Docker Compose.
+- Node.js 24 LTS para gerar a chave secreta JWT.
+
+Downloads:
+
+- Git: https://git-scm.com/downloads
+- Docker Desktop: https://www.docker.com/products/docker-desktop/
+- Node.js: https://nodejs.org/
+
+### 1. Clonar o repositório
+
+```cmd
+git clone https://github.com/IgorMoraesTech/atendeti.git
+cd atendeti
+```
+
+### 2. Configurar as variáveis de ambiente
+
+Na execução com Docker, o arquivo `.env` deve ficar na raiz do projeto.
+
+No Windows (CMD):
+
+```cmd
+copy .env.example .env
+```
+
+No Windows (PowerShell):
+
+```powershell
+Copy-Item .env.example .env
+```
+
+No Linux ou macOS:
+
+```bash
+cp .env.example .env
+```
+
+### 3. Gerar a chave secreta JWT
+
+Execute o comando abaixo na raiz do projeto:
+
+```cmd
+node -e "const fs=require('fs');fs.writeFileSync('.env','JWT_SECRET='+require('crypto').randomBytes(32).toString('hex')+'\n');"
+```
+
+O comando gera uma chave aleatória de 64 caracteres hexadecimais e preenche automaticamente o arquivo `.env`.
+
+Não será exibida nenhuma mensagem caso o comando seja executado com sucesso.
+
+A chave JWT é utilizada pela API para assinar e validar os tokens de autenticação.
+
+Cada instalação deve possuir sua própria chave. Execute esse procedimento apenas durante a configuração inicial.
+
+Não compartilhe a chave nem versione o arquivo `.env`.
+
+### 4. Validar a configuração
+
+```cmd
+docker compose config --quiet
+```
+
+Se não houver mensagens de erro, prossiga para a próxima etapa.
+
+### 5. Construir e iniciar os serviços
+
+```cmd
+docker compose up -d --build
+```
+
+Na primeira execução, o Docker realizará o download das imagens e instalará as dependências necessárias. Esse processo pode demorar alguns minutos.
+
+Verifique a situação dos serviços:
+
+```cmd
+docker compose ps
+```
+
+Os três serviços devem estar em execução:
+
+| Serviço | Responsabilidade | Estado esperado |
+|---|---|---|
+| mongodb | Armazenamento dos dados | Healthy |
+| backend | API REST | Healthy |
+| frontend | Interface React servida pelo Nginx | Running |
+
+### 6. Acessar a aplicação
+
+- Interface: http://localhost:5173
+- API: http://localhost:3000/api
+- Verificação da API: http://localhost:3000/api/health
+
+O endpoint de verificação da API deve retornar:
+
+```json
+{
+  "status": "ok"
+}
+```
+
+Acesse a interface, crie uma conta e faça login para começar a utilizar o sistema.
+
+Não é necessário possuir uma conta ou dados previamente cadastrados.
+
+### 7. Encerrar a aplicação
+
+```cmd
+docker compose down
+```
+
+Os contêineres serão removidos, mas os dados permanecerão armazenados no volume persistente do MongoDB.
+
+Para iniciar novamente:
+
+```cmd
+docker compose up -d
+```
+
+**Atenção:** não utilize `docker compose down -v` como procedimento normal de encerramento, pois essa opção remove também o volume de dados.
+
+### Observações
+
+- Não execute simultaneamente a aplicação pelo npm e pelo Docker, pois ambas utilizam as portas 3000 e 5173.
+- O MongoDB utiliza a rede interna do Docker, sem exposição direta de sua porta no computador anfitrião.
+- A configuração foi desenvolvida para execução e avaliação em ambiente local, não para uso em produção.
+- Consulte também a [documentação complementar do Docker](DOCKER.md).
+
+## Execução manual pelo npm (alternativa ao Docker)
+
+As instruções a seguir são destinadas a quem deseja executar o projeto diretamente no computador, sem utilizar contêineres.
+
+### Pré-requisitos
 
 - Git.
 - Node.js 24 LTS.
@@ -323,14 +477,43 @@ npm --prefix frontend run build
 
 O desenvolvimento foi dividido em issues e realizado em branches separadas, com integração por Pull Requests.
 
-José Igor Moraes da Silva contribuiu principalmente com a estrutura da API, autenticação, operações de chamados, formulários, testes de segurança e documentação.
+### José Igor Moraes da Silva
 
-Micael da Silva Gomes contribuiu principalmente com o modelo de chamados, endpoints de consulta e edição, estrutura React, listagem, detalhes, exclusão pela interface e gerenciamento de sessão.
+- Estrutura inicial da API com Node.js e Express.
+- Conexão com MongoDB e modelagem de usuários.
+- Cadastro de usuários, validação e hash de senhas com bcrypt.
+- Autenticação JWT e middleware de proteção de rotas.
+- Endpoints de criação, listagem e exclusão de chamados.
+- Tratamento centralizado de erros da API.
+- Telas de cadastro e login integradas ao back-end.
+- Formulário reutilizável para criação e edição de chamados.
+- Testes automatizados de segurança da API.
+- Consolidação da documentação do projeto.
 
-Os dois integrantes participaram do desenvolvimento e da revisão das implementações.
+### Micael da Silva Gomes
+
+- Modelagem de chamados e validações.
+- Endpoints de consulta individual e edição de chamados.
+- Estrutura inicial do front-end com React, Vite e Axios.
+- Navegação e componentes reutilizáveis da interface.
+- Listagem e visualização dos detalhes dos chamados.
+- Exclusão de chamados com confirmação pela interface.
+- Logout e tratamento de sessões expiradas.
+- Configuração dos Dockerfiles e Docker Compose.
+- Configuração do Nginx e persistência do MongoDB.
+
+### Atividades compartilhadas
+
+- Definição do escopo e planejamento do projeto.
+- Revisão de código e Pull Requests.
+- Testes de integração e funcionamento da aplicação.
+- Verificação dos requisitos de entrega.
+
+O histórico de issues, commits e Pull Requests registra as contribuições dos integrantes ao longo do desenvolvimento.
 
 ## Documentação complementar
 
+- [Documentação do Docker](DOCKER.md)
 - [Documentação do back-end](backend/README.md)
 - [Documentação do front-end](frontend/README.md)
 - [Issues do projeto](https://github.com/IgorMoraesTech/atendeti/issues)
@@ -346,8 +529,34 @@ Os dois integrantes participaram do desenvolvimento e da revisão das implementa
 
 ## Validação final
 
+### Docker Compose
+
+A execução com Docker Compose foi implementada, revisada e validada pelos integrantes do projeto.
+
+Durante a revisão independente, foram verificados:
+
+- Construção das imagens.
+- Inicialização dos três serviços.
+- Healthchecks do MongoDB e da API.
+- Cadastro e login.
+- Criação, listagem, visualização, edição e exclusão de chamados.
+- Cancelamento da exclusão.
+- Logout e proteção de rotas.
+- Persistência dos dados após remoção e recriação dos contêineres.
+- Encerramento dos serviços sem remoção do volume.
+- Proteção do arquivo `.env`.
+
+Todos os cenários previstos para essa revisão foram aprovados.
+
+Evidências:
+
+- [Issue #16](https://github.com/IgorMoraesTech/atendeti/issues/16)
+- [Pull Request #35](https://github.com/IgorMoraesTech/atendeti/pull/35)
+
+### Segurança e integração
+
 Os testes finais de segurança e integração são acompanhados na issue #15.
 
-A configuração opcional do Docker Compose é acompanhada na issue #16.
+### Instalação em clone limpo
 
-A validação da instalação em clone limpo é acompanhada na issue #17.
+A validação final das instruções de instalação é acompanhada na issue #17.
